@@ -1,0 +1,42 @@
+# Publishes n8n-nodes-xpenvo to npm when a tag like v1.2.3 is pushed.
+# No tokens are stored: npm trusts this exact workflow (trusted publishing, OIDC), and every
+# release gets a public provenance record linking it to this repository and commit.
+# Releases are staged: nothing goes live until the maintainer approves it on npmjs.com.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          check-latest: true
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm that supports staged publishing
+        run: npm install -g npm@^12
+      - name: Check the version matches the tag
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(node -p "require('./package.json').version")"
+          if [ "$want" != "$have" ]; then echo "Tag says $want but package.json says $have"; exit 1; fi
+      - name: Lint and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run build
+      - name: Stage the release with provenance (goes live after approval on npmjs.com)
+        run: npm stage publish . --access public --provenance
