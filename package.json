@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-xpenvo",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Hard spending limits for n8n AI workflows: check what an agent key can still spend, and check and record tool spending (search APIs, scraping, paid tools) with Xpenvo Agents.",
   "keywords": ["n8n-community-node-package", "n8n", "ai", "agents", "budget", "spending-limit", "cost", "llm", "openai", "anthropic"],
   "license": "MIT",
@@ -22,7 +22,7 @@
     "nodes": ["dist/nodes/Xpenvo/Xpenvo.node.js"]
   },
   "devDependencies": {
-    "@n8n/node-cli": "^0.58.8",
+    "@n8n/node-cli": "^1.5.1",
     "eslint": "9.32.0",
     "prettier": "3.6.2",
     "typescript": "5.9.2"
