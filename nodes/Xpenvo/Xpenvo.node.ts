@@ -151,15 +151,6 @@ export class Xpenvo implements INodeType {
 				displayOptions: { show: { operation: ['hold'] } },
 			},
 			{
-				displayName: 'Hold For (Minutes)',
-				name: 'ttlMinutes',
-				type: 'number',
-				typeOptions: { minValue: 1, maxValue: 1440 },
-				default: 15,
-				description: 'A hold that is never settled or released is charged in full when it expires',
-				displayOptions: { show: { operation: ['hold'] } },
-			},
-			{
 				displayName: 'Hold ID',
 				name: 'holdId',
 				type: 'string',
@@ -168,25 +159,6 @@ export class Xpenvo implements INodeType {
 				placeholder: 'req_...',
 				description: 'The ID returned by Hold Spend',
 				displayOptions: { show: { operation: ['settle', 'release'] } },
-			},
-			{
-				displayName: 'When Xpenvo Refuses',
-				name: 'onRefusal',
-				type: 'options',
-				default: 'output',
-				options: [
-					{
-						name: 'Output the Reason',
-						value: 'output',
-						description: 'Continue with allowed: false and the reason, so an IF node can branch',
-					},
-					{
-						name: 'Stop the Workflow With an Error',
-						value: 'error',
-						description: 'Fail this node with the reason',
-					},
-				],
-				displayOptions: { show: { operation: ['charge', 'hold'] } },
 			},
 			{
 				displayName: 'Options',
@@ -204,6 +176,16 @@ export class Xpenvo implements INodeType {
 							'Your own ID for the end customer, to apply per-customer limits. Never an email address.',
 					},
 					{
+						displayName: 'Hold For (Minutes)',
+						name: 'ttlMinutes',
+						type: 'number',
+						typeOptions: { minValue: 1, maxValue: 1440 },
+						default: 15,
+						description:
+							'A hold that is never settled or released is charged in full when it expires',
+						displayOptions: { show: { '/operation': ['hold'] } },
+					},
+					{
 						displayName: 'Run ID',
 						name: 'run',
 						type: 'string',
@@ -217,6 +199,26 @@ export class Xpenvo implements INodeType {
 						type: 'string',
 						default: '',
 						description: 'Your own name for this step, shown in Runs',
+					},
+					{
+						displayName: 'When Xpenvo Refuses',
+						name: 'onRefusal',
+						type: 'options',
+						default: 'output',
+						options: [
+							{
+								name: 'Output the Reason',
+								value: 'output',
+								description:
+									'Continue with allowed: false and the reason, so an IF node can branch',
+							},
+							{
+								name: 'Stop the Workflow With an Error',
+								value: 'error',
+								description: 'Fail this node with the reason',
+							},
+						],
+						displayOptions: { show: { '/operation': ['charge', 'hold'] } },
 					},
 				],
 			},
@@ -253,9 +255,13 @@ export class Xpenvo implements INodeType {
 				if (op === 'charge' || op === 'hold') {
 					const label = String(this.getNodeParameter('label', i)).trim();
 					if (!LABEL.test(label)) {
-						throw new NodeOperationError(this.getNode(), 'Label: 1-64 letters, digits or _ . : / -', {
-							itemIndex: i,
-						});
+						throw new NodeOperationError(
+							this.getNode(),
+							'Label: 1-64 letters, digits or _ . : / -',
+							{
+								itemIndex: i,
+							},
+						);
 					}
 					method = 'POST';
 					path = '/v1/xpenvo/spend';
@@ -265,7 +271,7 @@ export class Xpenvo implements INodeType {
 							: {
 									label,
 									maxUsd: this.getNodeParameter('maxUsd', i) as number,
-									ttlMinutes: this.getNodeParameter('ttlMinutes', i, 15) as number,
+									ttlMinutes: Number(opts.ttlMinutes ?? 15),
 								};
 				} else if (op === 'settle' || op === 'release') {
 					const id = String(this.getNodeParameter('holdId', i)).trim();
@@ -314,7 +320,7 @@ export class Xpenvo implements INodeType {
 
 				const soft =
 					(op === 'charge' || op === 'hold') &&
-					this.getNodeParameter('onRefusal', i, 'output') === 'output' &&
+					(opts.onRefusal ?? 'output') === 'output' &&
 					status !== 401 &&
 					status !== 400;
 				if (soft) {

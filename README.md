@@ -68,7 +68,7 @@ Trigger → Get Status → IF canSpend → Charge Spend → IF allowed → HTTP 
    | Operation | `Charge Spend` |
    | Label | `serpapi` |
    | Cost (USD) | `0.005` |
-   | When Xpenvo Refuses | `Output the Reason` |
+   | Options → When Xpenvo Refuses (optional, default) | `Output the Reason` |
    | Options → Run ID (optional) | `{{ $execution.id }}` |
 
    When the budget allows it:
@@ -98,7 +98,7 @@ Trigger → Get Status → IF canSpend → Charge Spend → IF allowed → HTTP 
    - **false:** for example a message to your team with `{{ $json.message }}`.
 
 `reason` says which rule refused: for example `over_budget`, `run_limit`, `customer_limit`, `kill_switch`
-or `approval_required` (the output then also has an `approvalId`). With *When Xpenvo Refuses* set to
+or `approval_required` (the output then also has an `approvalId`). With *Options → When Xpenvo Refuses* set to
 `Stop the Workflow With an Error`, the node fails with the same message instead.
 
 ### Example 2: hold, then settle or release
@@ -117,8 +117,8 @@ Hold Spend → IF allowed → HTTP Request (the session) → success: Settle Hol
    | Operation | `Hold Spend` |
    | Label | `browser-session` |
    | Most It Could Cost (USD) | `0.5` |
-   | Hold For (Minutes) | `15` |
-   | When Xpenvo Refuses | `Output the Reason` |
+   | Options → Hold For (Minutes) (optional, default) | `15` |
+   | Options → When Xpenvo Refuses (optional, default) | `Output the Reason` |
 
    ```json
    {
