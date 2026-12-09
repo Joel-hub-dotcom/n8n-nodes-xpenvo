@@ -23,6 +23,7 @@ import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
  */
 
 const TAG = /^[A-Za-z0-9_.:-]{1,64}$/;
+const ONCE = /^[A-Za-z0-9_.:/-]{1,128}$/;
 const LABEL = /^[A-Za-z0-9_.:/-]{1,64}$/;
 const HOLD_ID = /^req_[0-9a-f]{24}$/;
 const DEFAULT_BASE = 'https://agents.xpenvo.com';
@@ -49,6 +50,7 @@ const REASONS: Record<string, string> = {
 	approval_pending: 'Still waiting for approval.',
 	approval_denied: 'A person denied this request.',
 	approval_limit: 'Too many approvals are waiting.',
+	duplicate_request: 'This once ID was already used, so this copy was stopped and not charged.',
 	rate_limited: 'Too many requests with this key. Retry shortly.',
 	invalid_xpenvo_key: 'The agent key is missing, wrong or switched off.',
 };
@@ -194,6 +196,15 @@ export class Xpenvo implements INodeType {
 							'Your own ID for this run, to apply per-run limits. The n8n execution ID works well.',
 					},
 					{
+						displayName: 'Send Only Once ID',
+						name: 'once',
+						type: 'string',
+						default: '',
+						description:
+							'Your own ID for something that must only be paid for once, such as a Stripe event ID. A second Charge or Hold with the same ID in 24 hours is stopped and not charged.',
+						displayOptions: { show: { '/operation': ['charge', 'hold'] } },
+					},
+					{
 						displayName: 'Step',
 						name: 'step',
 						type: 'string',
@@ -247,6 +258,17 @@ export class Xpenvo implements INodeType {
 						);
 					}
 					headers[name] = value;
+				}
+				const once = String(opts.once ?? '').trim();
+				if (once && (op === 'charge' || op === 'hold')) {
+					if (!ONCE.test(once)) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'Send Only Once ID must be 1-128 letters, digits or _ . : / - (for example a Stripe event ID)',
+							{ itemIndex: i },
+						);
+					}
+					headers['X-Xpenvo-Once'] = once;
 				}
 
 				let method: IHttpRequestMethods = 'GET';
