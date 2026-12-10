@@ -25,7 +25,13 @@ The node can also be used as a tool by n8n's AI Agent.
 
 ## Installation
 
-In n8n: **Settings → Community Nodes → Install**, and enter `n8n-nodes-xpenvo`.
+This node is verified by n8n.
+
+- **n8n Cloud:** open a workflow, search for **Xpenvo** in the nodes panel and drag it in. Nothing to install.
+- **Self-hosted n8n:** an instance owner turns on **Verified Community Nodes** in the Admin Panel (or Settings),
+  restarts n8n if asked, then searches for **Xpenvo** on the canvas. You can also install it by name:
+  **Settings → Community Nodes → Install**, and enter `n8n-nodes-xpenvo`.
+
 See n8n's [community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/).
 
 ## Credential
