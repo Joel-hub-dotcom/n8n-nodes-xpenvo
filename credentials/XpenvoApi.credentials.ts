@@ -5,7 +5,7 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
-/** The agent key an n8n workflow uses with Xpenvo Agents. Stored encrypted by n8n, never by Xpenvo. */
+/** The Xpenvo key an n8n workflow uses with Xpenvo Agents. Stored encrypted by n8n, never by Xpenvo. */
 export class XpenvoApi implements ICredentialType {
 	name = 'xpenvoApi';
 
@@ -17,7 +17,7 @@ export class XpenvoApi implements ICredentialType {
 
 	properties: INodeProperties[] = [
 		{
-			displayName: 'Agent Key',
+			displayName: 'Xpenvo Key',
 			name: 'agentKey',
 			type: 'string',
 			typeOptions: { password: true },
@@ -25,7 +25,7 @@ export class XpenvoApi implements ICredentialType {
 			required: true,
 			placeholder: 'xpv_...',
 			description:
-				'An agent key from the Xpenvo Agents dashboard (Agent keys). It belongs to a budget with a hard limit.',
+				'Your Xpenvo key (xpv_...). Create one under Xpenvo keys at https://agents.xpenvo.com/app. It belongs to a budget with a hard limit.',
 		},
 		{
 			displayName: 'Base URL',

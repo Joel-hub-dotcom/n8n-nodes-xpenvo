@@ -13,7 +13,7 @@ import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
  *
  * Model calls get their hard limit through the OpenAI or Anthropic credential (base URL set to
  * Xpenvo, header X-Xpenvo-Key). This node covers the rest of a workflow:
- *   - Get Status: what the agent key can still spend, before starting expensive work,
+ *   - Get Status: what the Xpenvo key can still spend, before starting expensive work,
  *   - Charge / Hold / Settle / Release: check and record spending that is not a model call
  *     (search APIs, scraping, paid tools), against the same budgets, run and customer limits,
  *     approvals and kill switch.
@@ -52,7 +52,7 @@ const REASONS: Record<string, string> = {
 	approval_limit: 'Too many approvals are waiting.',
 	duplicate_request: 'This once ID was already used, so this copy was stopped and not charged.',
 	rate_limited: 'Too many requests with this key. Retry shortly.',
-	invalid_xpenvo_key: 'The agent key is missing, wrong or switched off.',
+	invalid_xpenvo_key: 'The Xpenvo key is missing, wrong or switched off. Check it under Xpenvo keys at https://agents.xpenvo.com/app',
 };
 
 const LABEL_HEADERS: Array<[string, string]> = [
@@ -98,7 +98,7 @@ export class Xpenvo implements INodeType {
 					{
 						name: 'Get Status',
 						value: 'status',
-						action: 'Get what the agent key can still spend',
+						action: 'Get what the key can still spend',
 						description: 'Free. Whether the key can spend, and how much is left on each budget.',
 					},
 					{

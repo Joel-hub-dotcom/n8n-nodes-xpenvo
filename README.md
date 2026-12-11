@@ -9,7 +9,7 @@ This node covers the rest of the workflow:
 
 | Operation | What it does |
 | --- | --- |
-| Get Status | What the agent key can still spend. Free; changes nothing. Use it before expensive work. |
+| Get Status | What the Xpenvo key can still spend. Free; changes nothing. Use it before expensive work. |
 | Charge Spend | Check a known tool cost (search API, scraping, paid tool) against the budget and charge it. |
 | Hold Spend | Hold the most a tool call could cost, when the price is not known in advance. |
 | Settle Hold | Charge the real cost of a hold and free the rest. |
@@ -36,7 +36,7 @@ See n8n's [community nodes guide](https://docs.n8n.io/integrations/community-nod
 
 ## Credential
 
-**Xpenvo Agents API**: an agent key (`xpv_...`) from the Xpenvo dashboard, under Agent keys.
+**Xpenvo Agents API**: your Xpenvo key (`xpv_...`), created under **Xpenvo keys** at [agents.xpenvo.com/app](https://agents.xpenvo.com/app).
 n8n stores it encrypted. Saving the credential checks the key for free.
 
 ## Usage
@@ -180,7 +180,7 @@ cannot hide its spending.
 
 ## Privacy
 
-No dependencies. The node sends only what you put in its fields, plus the agent key, to Xpenvo
+No dependencies. The node sends only what you put in its fields, plus the Xpenvo key, to Xpenvo
 Agents. It never sends your prompts.
 
 ## Development
