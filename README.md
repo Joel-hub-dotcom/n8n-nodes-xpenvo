@@ -19,7 +19,7 @@ When Xpenvo refuses, the node can output `allowed: false` with the reason (so an
 branch) or stop the workflow with an error. Optional Run ID, Step and Customer ID apply per-run and
 per-customer limits; use your own ids, never an email address.
 Send Only Once ID (Charge and Hold) takes your own id, such as a Stripe event ID: a second Charge
-or Hold with the same id within 24 hours is stopped and not charged.
+or Hold with the same id within 7 days is stopped and not charged.
 
 The node can also be used as a tool by n8n's AI Agent.
 

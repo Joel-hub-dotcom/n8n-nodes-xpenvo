@@ -201,7 +201,7 @@ export class Xpenvo implements INodeType {
 						type: 'string',
 						default: '',
 						description:
-							'Your own ID for something that must only be paid for once, such as a Stripe event ID. A second Charge or Hold with the same ID in 24 hours is stopped and not charged.',
+							'Your own ID for something that must only be paid for once, such as a Stripe event ID. A second Charge or Hold with the same ID in 7 days is stopped and not charged.',
 						displayOptions: { show: { '/operation': ['charge', 'hold'] } },
 					},
 					{
