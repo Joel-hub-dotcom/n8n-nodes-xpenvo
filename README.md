@@ -21,6 +21,11 @@ per-customer limits; use your own ids, never an email address.
 Send Only Once ID (Charge and Hold) takes your own id, such as a Stripe event ID: a second Charge
 or Hold with the same id within 7 days is stopped and not charged.
 
+For Charge and Hold, **Price** can be your own amount or come from the
+[Xpenvo price list](https://agents.xpenvo.com/prices#tools) of common paid tools (Tavily, Exa, Brave,
+Firecrawl and more). Choose the tool, and add only the settings that change its price, such as
+`search_depth` = `advanced`.
+
 The node can also be used as a tool by n8n's AI Agent.
 
 ## Installation

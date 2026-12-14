@@ -2,7 +2,9 @@ import type {
 	IDataObject,
 	IExecuteFunctions,
 	IHttpRequestMethods,
+	ILoadOptionsFunctions,
 	INodeExecutionData,
+	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
@@ -122,6 +124,66 @@ export class Xpenvo implements INodeType {
 				],
 			},
 			{
+				displayName: 'Price',
+				name: 'priceFrom',
+				type: 'options',
+				noDataExpression: true,
+				default: 'own',
+				options: [
+					{
+						name: 'From the Xpenvo Price List',
+						value: 'list',
+						description: 'Choose a common paid tool; Xpenvo knows what it costs',
+					},
+					{ name: 'My Own Price', value: 'own', description: 'Type what it costs' },
+				],
+				displayOptions: { show: { operation: ['charge', 'hold'] } },
+			},
+			{
+				displayName: 'Tool Name or ID',
+				name: 'tool',
+				type: 'options',
+				typeOptions: { loadOptionsMethod: 'getTools' },
+				default: '',
+				required: true,
+				description:
+					'The paid tool this workflow is about to use. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+				displayOptions: { show: { operation: ['charge', 'hold'], priceFrom: ['list'] } },
+			},
+			{
+				displayName: 'Tool Settings',
+				name: 'toolOptions',
+				type: 'fixedCollection',
+				typeOptions: { multipleValues: true },
+				placeholder: 'Add Setting',
+				default: {},
+				description:
+					'Only the settings that change the price, for example search_depth = advanced. The tool list shows which ones a tool has. Never the search text.',
+				options: [
+					{
+						displayName: 'Setting',
+						name: 'setting',
+						values: [
+							{
+								displayName: 'Name',
+								name: 'name',
+								type: 'string',
+								default: '',
+								placeholder: 'search_depth',
+							},
+							{
+								displayName: 'Value',
+								name: 'value',
+								type: 'string',
+								default: '',
+								placeholder: 'advanced',
+							},
+						],
+					},
+				],
+				displayOptions: { show: { operation: ['charge', 'hold'], priceFrom: ['list'] } },
+			},
+			{
 				displayName: 'Label',
 				name: 'label',
 				type: 'string',
@@ -130,7 +192,7 @@ export class Xpenvo implements INodeType {
 				placeholder: 'serpapi',
 				description:
 					'Your own name for the tool or service, shown in the decision log. Letters, digits and _ . : / - only. Never personal data.',
-				displayOptions: { show: { operation: ['charge', 'hold'] } },
+				displayOptions: { show: { operation: ['charge', 'hold'] }, hide: { priceFrom: ['list'] } },
 			},
 			{
 				displayName: 'Cost (USD)',
@@ -140,7 +202,7 @@ export class Xpenvo implements INodeType {
 				default: 0,
 				required: true,
 				description: 'What it costs, in US dollars',
-				displayOptions: { show: { operation: ['charge', 'settle'] } },
+				displayOptions: { show: { operation: ['charge', 'settle'] }, hide: { priceFrom: ['list'] } },
 			},
 			{
 				displayName: 'Most It Could Cost (USD)',
@@ -150,7 +212,7 @@ export class Xpenvo implements INodeType {
 				default: 0.5,
 				required: true,
 				description: 'The highest the tool call could cost, in US dollars',
-				displayOptions: { show: { operation: ['hold'] } },
+				displayOptions: { show: { operation: ['hold'] }, hide: { priceFrom: ['list'] } },
 			},
 			{
 				displayName: 'Hold ID',
@@ -236,6 +298,28 @@ export class Xpenvo implements INodeType {
 		],
 	};
 
+	methods = {
+		loadOptions: {
+			async getTools(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				const creds = await this.getCredentials('xpenvoApi');
+				const base = String(creds.baseUrl || DEFAULT_BASE).replace(/\/+$/, '');
+				const { tools } = (await this.helpers.httpRequestWithAuthentication.call(this, 'xpenvoApi', {
+					url: `${base}/v1/xpenvo/prices/tools`,
+					json: true,
+				})) as {
+					tools: Array<{ id: string; name: string; price: string; priced: boolean; fields: string[] }>;
+				};
+				return tools
+					.filter((t) => t.priced)
+					.map((t) => ({
+						name: t.name,
+						value: t.id,
+						description: t.price + (t.fields.length ? `. Settings: ${t.fields.join(', ')}` : ''),
+					}));
+			},
+		},
+	};
+
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const out: INodeExecutionData[] = [];
@@ -274,7 +358,31 @@ export class Xpenvo implements INodeType {
 				let method: IHttpRequestMethods = 'GET';
 				let path = '/v1/xpenvo/status';
 				let body: IDataObject | undefined;
-				if (op === 'charge' || op === 'hold') {
+				if (
+					(op === 'charge' || op === 'hold') &&
+					this.getNodeParameter('priceFrom', i, 'own') === 'list'
+				) {
+					const tool = String(this.getNodeParameter('tool', i)).trim();
+					if (!tool) {
+						throw new NodeOperationError(this.getNode(), 'Choose a tool from the list', {
+							itemIndex: i,
+						});
+					}
+					const settings = this.getNodeParameter('toolOptions', i, {}) as {
+						setting?: Array<{ name: string; value: string }>;
+					};
+					const options: IDataObject = {};
+					for (const { name, value } of settings.setting ?? []) {
+						if (name.trim()) options[name.trim()] = String(value).trim();
+					}
+					method = 'POST';
+					path = '/v1/xpenvo/spend';
+					body = { tool, options };
+					if (op === 'hold') {
+						body.hold = true;
+						body.ttlMinutes = Number(opts.ttlMinutes ?? 15);
+					}
+				} else if (op === 'charge' || op === 'hold') {
 					const label = String(this.getNodeParameter('label', i)).trim();
 					if (!LABEL.test(label)) {
 						throw new NodeOperationError(
